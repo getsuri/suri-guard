@@ -1,8 +1,10 @@
+import { realpath } from 'node:fs/promises';
 import { basename, resolve } from 'node:path';
 import { changedFiles } from '../git/diff.js'; import { git, gitBranch, gitRoot } from '../git/git.js';
 import { safeRead } from '../utils/files.js'; import { detectSecrets } from '../checks/secrets.js'; import { detectDangerousFile } from '../checks/dangerous-files.js'; import { detectDebugCode } from '../checks/debug-code.js';
 import { checkTests } from '../checks/tests.js'; import { checkDocs } from '../checks/docs.js'; import { repositoryHealth } from '../checks/repository-health.js'; import { dependencyIssues, dependenciesChanged } from '../checks/dependencies.js'; import { checkLockfile } from '../checks/lockfile.js';
 import { calculateRisk, resultForScore } from './risk-score.js'; import { loadConfig } from './config.js'; import type { Issue, ScanOptions, ScanResult, Severity } from './types.js';
+import { isPathInside } from '../utils/paths.js';
 function ignored(path: string, patterns: string[]): boolean { return patterns.some((p) => { const escaped = p.replace(/[.+^${}()|[\]\\]/g, '\\$&').replaceAll('**', '.*').replaceAll('*', '[^/]*'); return new RegExp(`^${escaped}$`).test(path); }); }
 function applyRules(issues: Issue[], rules: Record<string,string>): Issue[] {
   const levels: Record<string, Severity> = { info:'info', warning:'medium', error:'high' };
@@ -10,8 +12,9 @@ function applyRules(issues: Issue[], rules: Record<string,string>): Issue[] {
 }
 async function packageBefore(root: string): Promise<Record<string, unknown> | null> { try { return JSON.parse(await git(root, ['show', 'HEAD:package.json'])) as Record<string, unknown>; } catch { return null; } }
 export async function scanRepository(options: ScanOptions): Promise<ScanResult> {
-  const root = resolve(await gitRoot(options.cwd)); const requested = resolve(options.cwd);
-  if (!requested.startsWith(root)) throw new Error('Working directory is outside the repository root');
+  const detectedRoot = resolve(await gitRoot(options.cwd));
+  const [root, requested] = await Promise.all([realpath(detectedRoot), realpath(resolve(options.cwd))]);
+  if (!isPathInside(root, requested)) throw new Error('Working directory is outside the repository root');
   const config = await loadConfig(root); const files = (await changedFiles(root, options.stagedOnly ?? false, options.all ?? false)).filter((f) => !ignored(f.path, config.ignore));
   let issues: Issue[] = [];
   for (const file of files) {
