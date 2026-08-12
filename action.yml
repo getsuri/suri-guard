@@ -1,0 +1,11 @@
+name: Suri Guard
+description: Open-source quality and safety guard for AI-generated code
+author: GetSuri open-source initiative
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: node "${{ github.action_path }}/dist/cli/index.js" scan --all
+branding:
+  icon: shield
+  color: purple

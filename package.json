@@ -1,0 +1,54 @@
+{
+  "name": "suri-guard",
+  "version": "0.1.0",
+  "description": "Open-source quality & safety guard for AI-generated code.",
+  "type": "module",
+  "bin": {
+    "suri-guard": "dist/cli/index.js"
+  },
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "prepack": "npm run build"
+  },
+  "keywords": [
+    "security",
+    "code-quality",
+    "git",
+    "cli",
+    "ai-generated-code",
+    "secret-scanner",
+    "github-action",
+    "developer-tools"
+  ],
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.32.0",
+    "@types/node": "^22.17.0",
+    "eslint": "^9.32.0",
+    "typescript": "^5.9.2",
+    "typescript-eslint": "^8.39.0",
+    "vitest": "^3.2.4"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/getsuri/suri-guard.git"
+  },
+  "homepage": "https://github.com/getsuri/suri-guard#readme",
+  "bugs": {
+    "url": "https://github.com/getsuri/suri-guard/issues"
+  }
+}

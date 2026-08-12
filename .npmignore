@@ -1,0 +1,8 @@
+src/
+tests/
+.github/
+docs/
+examples/
+tsconfig*.json
+eslint.config.js
+AGENTS.md
