@@ -1,6 +1,6 @@
 {
   "name": "suri-guard",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Open-source quality & safety guard for AI-generated code.",
   "type": "module",
   "bin": {
