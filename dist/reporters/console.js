@@ -1,9 +1,10 @@
+import { VERSION } from '../version.js';
 const labels = { safe_to_merge: 'SAFE TO MERGE', review_recommended: 'REVIEW RECOMMENDED', review_required: 'REVIEW REQUIRED', block: 'BLOCK / HIGH RISK' };
-const icons = { info: '•', low: '⚠', medium: '⚠', high: '✗', critical: '✗' };
+const icons = { info: 'â€¢', low: 'âš ', medium: 'âš ', high: 'âœ—', critical: 'âœ—' };
 export function consoleReport(result, tty = false) {
-    const lines = ['Suri Guard v0.1.0', 'Repository quality & safety check', '', `Repository: ${result.repository.path}`, `Branch: ${result.repository.branch}`, `Changed files: ${result.changedFiles.length}`, ''];
+    const lines = [`Suri Guard v${VERSION}`, 'Repository quality & safety check', '', `Repository: ${result.repository.path}`, `Branch: ${result.repository.branch}`, `Changed files: ${result.changedFiles.length}`, ''];
     if (result.issues.length === 0)
-        lines.push('✓ No issues detected');
+        lines.push('âœ“ No issues detected');
     for (const issue of result.issues) {
         lines.push(`${icons[issue.severity]} ${issue.severity.toUpperCase()} ${issue.check}: ${issue.message}`);
         if (issue.file)

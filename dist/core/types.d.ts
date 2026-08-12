@@ -21,7 +21,7 @@ export interface ScanOptions {
     all?: boolean;
 }
 export interface ScanResult {
-    version: '0.1.0';
+    version: string;
     repository: {
         path: string;
         branch: string;

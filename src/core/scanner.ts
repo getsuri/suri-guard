@@ -5,6 +5,7 @@ import { safeRead } from '../utils/files.js'; import { detectSecrets } from '../
 import { checkTests } from '../checks/tests.js'; import { checkDocs } from '../checks/docs.js'; import { repositoryHealth } from '../checks/repository-health.js'; import { dependencyIssues, dependenciesChanged } from '../checks/dependencies.js'; import { checkLockfile } from '../checks/lockfile.js';
 import { calculateRisk, resultForScore } from './risk-score.js'; import { loadConfig } from './config.js'; import type { Issue, ScanOptions, ScanResult, Severity } from './types.js';
 import { isPathInside } from '../utils/paths.js';
+import { VERSION } from '../version.js';
 function ignored(path: string, patterns: string[]): boolean { return patterns.some((p) => { const escaped = p.replace(/[.+^${}()|[\]\\]/g, '\\$&').replaceAll('**', '.*').replaceAll('*', '[^/]*'); return new RegExp(`^${escaped}$`).test(path); }); }
 function applyRules(issues: Issue[], rules: Record<string,string>): Issue[] {
   const levels: Record<string, Severity> = { info:'info', warning:'medium', error:'high' };
@@ -28,5 +29,5 @@ export async function scanRepository(options: ScanOptions): Promise<ScanResult> 
     if (content) { try { const after = JSON.parse(content) as Record<string, unknown>; const before = await packageBefore(root); const changed = dependenciesChanged(before, after); issues.push(...dependencyIssues(before, after, packageFile.path), ...checkLockfile(files, changed)); } catch { issues.push({ check:'dependencies',severity:'high',file:packageFile.path,message:'package.json is not valid JSON' }); } }
   }
   issues = applyRules(issues, config.rules).sort((a,b) => (a.file ?? '').localeCompare(b.file ?? '') || (a.line ?? 0) - (b.line ?? 0) || a.check.localeCompare(b.check));
-  const score = calculateRisk(issues); return { version:'0.1.0', repository:{ path:root, branch:await gitBranch(root) }, score, result:resultForScore(score,issues), issues, changedFiles:files };
+  const score = calculateRisk(issues); return { version:VERSION, repository:{ path:root, branch:await gitBranch(root) }, score, result:resultForScore(score,issues), issues, changedFiles:files };
 }

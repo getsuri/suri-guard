@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 import { scanCommand } from './commands/scan.js';
-const help = `Suri Guard v0.1.0\n\nUsage:\n  suri-guard [scan] [--json] [--staged | --all]\n  suri-guard --help\n  suri-guard --version\n\nExit codes: 0 safe, 1 review, 2 block, 3 error`;
+import { helpText, versionText } from './output.js';
 async function main() { const args = process.argv.slice(2); if (args.includes('--help') || args[0] === 'help') {
-    console.log(help);
+    console.log(helpText());
     return 0;
 } if (args.includes('--version')) {
-    console.log('0.1.0');
+    console.log(versionText());
     return 0;
 } if (args[0] === 'scan')
     args.shift(); return scanCommand(args); }

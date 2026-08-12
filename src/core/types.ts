@@ -5,7 +5,7 @@ export interface Issue { check: string; severity: Severity; message: string; fil
 export interface ChangedFile { path: string; staged: boolean; status: string; category: FileCategory }
 export interface ScanOptions { cwd: string; stagedOnly?: boolean; all?: boolean }
 export interface ScanResult {
-  version: '0.1.0'; repository: { path: string; branch: string }; score: number;
+  version: string; repository: { path: string; branch: string }; score: number;
   result: ResultName; issues: Issue[]; changedFiles: ChangedFile[];
 }
 export interface SuriConfig {

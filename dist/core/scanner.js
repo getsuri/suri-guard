@@ -14,6 +14,7 @@ import { checkLockfile } from '../checks/lockfile.js';
 import { calculateRisk, resultForScore } from './risk-score.js';
 import { loadConfig } from './config.js';
 import { isPathInside } from '../utils/paths.js';
+import { VERSION } from '../version.js';
 function ignored(path, patterns) { return patterns.some((p) => { const escaped = p.replace(/[.+^${}()|[\]\\]/g, '\\$&').replaceAll('**', '.*').replaceAll('*', '[^/]*'); return new RegExp(`^${escaped}$`).test(path); }); }
 function applyRules(issues, rules) {
     const levels = { info: 'info', warning: 'medium', error: 'high' };
@@ -64,5 +65,5 @@ export async function scanRepository(options) {
     }
     issues = applyRules(issues, config.rules).sort((a, b) => (a.file ?? '').localeCompare(b.file ?? '') || (a.line ?? 0) - (b.line ?? 0) || a.check.localeCompare(b.check));
     const score = calculateRisk(issues);
-    return { version: '0.1.0', repository: { path: root, branch: await gitBranch(root) }, score, result: resultForScore(score, issues), issues, changedFiles: files };
+    return { version: VERSION, repository: { path: root, branch: await gitBranch(root) }, score, result: resultForScore(score, issues), issues, changedFiles: files };
 }

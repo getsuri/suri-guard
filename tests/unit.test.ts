@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { detectSecrets, maskSecret } from '../src/checks/secrets.js'; import { detectDangerousFile } from '../src/checks/dangerous-files.js'; import { detectDebugCode } from '../src/checks/debug-code.js'; import { dependencyIssues, dependenciesChanged } from '../src/checks/dependencies.js'; import { checkLockfile } from '../src/checks/lockfile.js'; import { calculateRisk, resultForScore } from '../src/core/risk-score.js'; import { mergeConfig } from '../src/core/config.js'; import { jsonReport } from '../src/reporters/json.js'; import type { ScanResult } from '../src/core/types.js';
+import { detectSecrets, maskSecret } from '../src/checks/secrets.js'; import { detectDangerousFile } from '../src/checks/dangerous-files.js'; import { detectDebugCode } from '../src/checks/debug-code.js'; import { dependencyIssues, dependenciesChanged } from '../src/checks/dependencies.js'; import { checkLockfile } from '../src/checks/lockfile.js'; import { calculateRisk, resultForScore } from '../src/core/risk-score.js'; import { mergeConfig } from '../src/core/config.js'; import { jsonReport } from '../src/reporters/json.js'; import { VERSION } from '../src/version.js'; import type { ScanResult } from '../src/core/types.js';
 describe('secrets', () => {
   it('detects and masks a key', () => { const issues=detectSecrets(`api_key = "sk-abcdefghijklmnopqrstuvwxyz1234"`,'a.ts'); expect(issues).toHaveLength(2); expect(issues[0]?.evidence).not.toContain('abcdefghijklmnopqrstuvwxyz'); });
   it('masks the middle', () => expect(maskSecret('abcdefghijkl')).toBe('abc****ijkl'));
@@ -18,5 +18,5 @@ describe('core', () => {
   it('critical always blocks', () => expect(resultForScore(60,[{check:'x',severity:'critical',message:'x'}])).toBe('block'));
   it('merges config defaults', () => expect(mergeConfig({ignore:['x'],rules:{docs:'off'}})).toEqual({ignore:['x'],rules:{docs:'off'},riskThreshold:50}));
   it('rejects malformed config', () => expect(() => mergeConfig({riskThreshold:101})).toThrow());
-  it('renders stable JSON', () => { const result:ScanResult={version:'0.1.0',repository:{path:'/x',branch:'main'},score:0,result:'safe_to_merge',issues:[],changedFiles:[]}; expect(JSON.parse(jsonReport(result))).toEqual(result); });
+  it('renders stable JSON', () => { const result:ScanResult={version:VERSION,repository:{path:'/x',branch:'main'},score:0,result:'safe_to_merge',issues:[],changedFiles:[]}; expect(JSON.parse(jsonReport(result))).toEqual(result); });
 });

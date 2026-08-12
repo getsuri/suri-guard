@@ -1,0 +1,14 @@
+import { createRequire } from 'node:module';
+
+interface PackageMetadata {
+  version?: unknown;
+}
+
+const require = createRequire(import.meta.url);
+const metadata = require('../package.json') as PackageMetadata;
+
+if (typeof metadata.version !== 'string' || metadata.version.length === 0) {
+  throw new Error('Invalid package metadata: version is missing');
+}
+
+export const VERSION = metadata.version;
